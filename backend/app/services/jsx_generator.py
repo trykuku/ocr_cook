@@ -1,71 +1,89 @@
+from datetime import datetime
+
+import os
 from typing import List, Dict
+
+from app.models.text_info import TextInfo
 
 
 class JSXGenerator:
     """生成Photoshop JSX脚本"""
 
-    def generate_jsx(self, ocr_results: List[Dict]) -> str:
-        """
-        根据OCR结果生成JSX脚本
+    def create_jsx_script(self, image_path, text_info_list: List[TextInfo]):
+        """生成JSX脚本内容
 
         Args:
-            ocr_results: OCR识别结果列表
-
-        Returns:
-            JSX脚本字符串
+            image_path: 图片路径
+            text_info_list: TextInfo对象列表
         """
-        jsx_lines = []
+        abs_image_path = os.path.abspath(image_path)
 
-        # 脚本头部
-        jsx_lines.extend([
-            "// Photoshop JSX脚本 - 自动生成",
-            "// 由OCR Photoshop Automation生成",
-            "",
-            "// 保存当前状态",
-            "var historyState = app.activeDocument.activeHistoryState;",
-            "",
-            "// 主文档引用",
-            "var doc = app.activeDocument;",
-            "",
-        ])
+        jsx_content = f'''// Photoshop 自动化脚本 - 图片文本图层生成
+    // 生成时间: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+    //
+    // 使用说明：在 Photoshop 中选择"文件 > 脚本 > 浏览"，然后选择此文件
 
-        # 为每个识别的文字创建文本图层
-        for idx, result in enumerate(ocr_results):
-            text = result["text"]
-            pos = result["position"]
+    #target photoshop
 
-            jsx_lines.extend([
-                f"// 文字 {idx + 1}: {text}",
-                f"var textLayer{idx} = doc.artLayers.add();",
-                f"textLayer{idx}.name = '文字_{idx + 1}';",
-                f"textLayer{idx}.kind = LayerKind.TEXT;",
-                "",
-                f"var textItem{idx} = textLayer{idx}.textItem;",
-                f"textItem{idx}.contents = '{self._escape_jsx_string(text)}';",
-                f"textItem{idx}.position = [{pos['x']}, {pos['y']}];",
-                "",
-                f"// 设置字体大小（根据文字高度自适应）",
-                f"textItem{idx}.size = {max(12, int(pos['height'] * 0.8))};",
-                "",
-                f"// 设置颜色为黑色",
-                f"textItem{idx}.color.rgb.hexValue = '000000';",
-                ""
-            ])
+    // 保存当前的首选项设置
+    var originalUnit = preferences.rulerUnits;
+    preferences.rulerUnits = Units.PIXELS;
 
-        # 脚本尾部
-        jsx_lines.extend([
-            "// 脚本执行完成",
-            "alert('已创建 ' + " + str(len(ocr_results)) + " + ' 个文字图层');"
-        ])
+    try {{
+        // 打开原始图片
+        var fileRef = new File("{abs_image_path.replace(os.sep, '/')}");
+        var doc = app.open(fileRef);
 
-        return "\n".join(jsx_lines)
+        // 创建文本图层的辅助函数
+        function createTextLayer(text, x, y, width, height, fontSize, color) {{
+            var layer = doc.artLayers.add();
+            layer.kind = LayerKind.TEXT;
+            layer.name = text.substring(0, 10);
 
-    def _escape_jsx_string(self, text: str) -> str:
-        """转义JSX字符串中的特殊字符"""
-        # 替换可能导致JSX语法错误的字符
-        text = text.replace("\\", "\\\\")
-        text = text.replace("'", "\\'")
-        text = text.replace("\n", "\\n")
-        text = text.replace("\r", "\\r")
-        text = text.replace("\t", "\\t")
-        return text
+            var textItem = layer.textItem;
+            textItem.kind = TextType.PARAGRAPHTEXT;
+            textItem.contents = text;
+
+            textItem.position = [x, y];
+            textItem.width = width;
+            textItem.height = height;
+
+            textItem.size = fontSize;
+            textItem.color = color;
+            textItem.font = "ArialMT";
+
+
+            textItem.useAutoLeading = false;
+            textItem.leading = fontSize;
+            textItem.tracking = 0;
+
+            return layer;
+        }}
+
+        // 设置文本颜色 (RGB) - 使用红色以便与原始内容区分
+        var textColor = new SolidColor();
+        textColor.rgb.red = 255;
+        textColor.rgb.green = 0;
+        textColor.rgb.blue = 0;
+
+        // 创建所有文本图层
+    '''
+
+        for idx, info in enumerate(text_info_list):
+            text = info.text
+            text_escaped = text.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n').replace('\r', '')
+            # 转换逻辑
+
+            jsx_content += f'''createTextLayer("{text_escaped}",{info.x:.2f},{info.y:.2f},{info.w:.2f},{info.h:.2f},{info.font_size:.2f},textColor);
+    '''
+
+        jsx_content += f'''
+        alert("成功创建 {len(text_info_list)} 个文本图层！\\n\\n您现在可以自由调整文本样式、字体和位置。");
+
+    }} catch (e) {{
+        alert("错误: " + e.message);
+    }} finally {{
+        preferences.rulerUnits = originalUnit;
+    }}
+    '''
+        return jsx_content

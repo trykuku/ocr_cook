@@ -99,12 +99,14 @@ npm run dist
 
 ## API文档
 
-### POST /api/v1/convert
+### POST /api/v1/image-to-jsx
+
+通过图片路径进行OCR识别并生成Photoshop JSX脚本
 
 **请求:**
 - Method: POST
-- Content-Type: multipart/form-data
-- 参数: file (图片文件)
+- Content-Type: application/json
+- 参数: image_path (图片文件路径)
 
 **响应:**
 ```json
@@ -113,6 +115,14 @@ npm run dist
   "jsx": "// Photoshop JSX脚本...",
   "text_count": 5,
   "texts": ["文字1", "文字2", ...]
+}
+```
+
+**请求示例:**
+
+```json
+{
+  "image_path": "/Users/username/Pictures/image.jpg"
 }
 ```
 

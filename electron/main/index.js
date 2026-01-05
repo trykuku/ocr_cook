@@ -1,10 +1,12 @@
-const { app, BrowserWindow, ipcMain } = require('electron')
+const { app, BrowserWindow, ipcMain, dialog } = require('electron')
 const path = require('path')
 const { spawn } = require('child_process')
-const isDev = require('electron-is-dev')
 
 let mainWindow
 let backendProcess = null
+
+// 判断是否为开发环境
+const isDev = !app.isPackaged
 
 // 创建窗口
 function createWindow() {
@@ -88,4 +90,25 @@ app.on('before-quit', () => {
 // IPC通信
 ipcMain.handle('get-app-version', () => {
   return app.getVersion()
+})
+
+// 打开文件选择对话框
+ipcMain.handle('select-file', async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile'],
+    filters: [
+      { name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'] }
+    ]
+  })
+
+  if (!result.canceled && result.filePaths.length > 0) {
+    return result.filePaths[0]
+  }
+
+  return null
+})
+
+// 检查是否在Electron环境中
+ipcMain.handle('is-electron', () => {
+  return true
 })

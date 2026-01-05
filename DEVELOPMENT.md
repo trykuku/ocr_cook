@@ -64,14 +64,14 @@ npm run dev:electron  # 终端3: Electron
 
 ## 核心功能API
 
-### POST /api/v1/convert
+### POST /api/v1/image-to-jsx
 
-将图片转换为JSX脚本
+通过图片路径进行OCR识别并生成Photoshop JSX脚本
 
 **请求:**
 - Method: POST
-- Content-Type: multipart/form-data
-- Body: file (图片文件)
+- Content-Type: application/json
+- Body: image_path (图片文件路径)
 
 **响应:**
 ```json

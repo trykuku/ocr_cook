@@ -1,10 +1,20 @@
+# FastAPI Web框架
 fastapi==0.109.0
 uvicorn[standard]==0.27.0
-python-multipart==0.0.6
-pillow==10.2.0
+
+# 数据验证
 pydantic==2.5.3
-pydantic-settings==2.1.0
-paddleocr==2.7.0.3
-paddlepaddle==2.6.0
-opencv-python==4.9.0.80
+
+# 图片处理
+pillow==10.2.0
 numpy==1.26.3
+
+# PaddleOCR和PaddleX (OCR识别和表格检测)
+paddleocr>=2.7.0
+paddlepaddle>=2.5.0
+paddlex~=3.3.12
+
+# 翻译服务
+deep-translator>=1.11.0
+
+

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import ImageUploader from './components/ImageUploader'
 import JSXPreview from './components/JSXPreview'
 import './App.css'
@@ -8,6 +8,21 @@ function App() {
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string>('')
   const [textCount, setTextCount] = useState<number>(0)
+  const [isElectron, setIsElectron] = useState<boolean>(false)
+  const [enableTranslation, setEnableTranslation] = useState<boolean>(false)
+
+  // 检测是否在Electron环境中
+  useEffect(() => {
+    const checkElectron = async () => {
+      try {
+        const electronEnv = await window.electronAPI?.isElectron()
+        setIsElectron(!!electronEnv)
+      } catch {
+        setIsElectron(false)
+      }
+    }
+    checkElectron()
+  }, [])
 
   const handleImageUpload = async (file: File) => {
     setLoading(true)
@@ -22,6 +37,49 @@ function App() {
       const response = await fetch('/api/v1/convert', {
         method: 'POST',
         body: formData
+      })
+
+      if (!response.ok) {
+        throw new Error('处理失败，请重试')
+      }
+
+      const result = await response.json()
+
+      if (result.success) {
+        setJSXContent(result.jsx)
+        setTextCount(result.text_count)
+      } else {
+        throw new Error('处理失败')
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '未知错误')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Electron文件选择处理
+  const handleElectronFileSelect = async () => {
+    try {
+      const filePath = await window.electronAPI?.selectFile()
+      if (!filePath) {
+        return
+      }
+
+      setLoading(true)
+      setError('')
+      setJSXContent('')
+
+      // 调用后端API（使用文件路径）
+      const response = await fetch('/api/v1/image-to-jsx', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          image_path: filePath,
+          enable_translation: enableTranslation
+        })
       })
 
       if (!response.ok) {
@@ -71,6 +129,35 @@ function App() {
       </header>
 
       <main className="App-main">
+        {isElectron && (
+          <div className="electron-file-selector">
+            <button
+              className="btn btn-electron"
+              onClick={handleElectronFileSelect}
+              disabled={loading}
+            >
+              {loading ? '处理中...' : '📁 选择图片文件'}
+            </button>
+            <p className="electron-hint">或使用下方上传区域</p>
+
+            {/* 翻译开关 */}
+            <div className="translation-toggle">
+              <label className="toggle-switch">
+                <input
+                  type="checkbox"
+                  checked={enableTranslation}
+                  onChange={(e) => setEnableTranslation(e.target.checked)}
+                  disabled={loading}
+                />
+                <span className="toggle-slider"></span>
+              </label>
+              <span className="toggle-label">
+                {enableTranslation ? '🌐 翻译已开启（中文→英文）' : '🌐 翻译已关闭'}
+              </span>
+            </div>
+          </div>
+        )}
+
         <ImageUploader
           onUpload={handleImageUpload}
           loading={loading}

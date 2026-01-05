@@ -1,12 +1,19 @@
+import logging
+from app.logging_config import setup_logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api import router as api_router
+
+setup_logging()
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="OCR Photoshop Automation API",
     description="Convert images to Photoshop JSX scripts",
     version="1.0.0"
 )
+
+logger.info("FastAPI应用启动中...")
 
 # CORS配置
 app.add_middleware(
