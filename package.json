@@ -9,9 +9,11 @@
     "dev:backend": "cd backend && source venv/bin/activate && uvicorn app.main:app --reload --port 8000",
     "dev:electron": "electron electron/main/index.js",
     "build:frontend": "cd frontend && npm run build",
-    "build:backend": "cd packaging && python scripts/build_backend.py",
+    "build:backend": "cd backend && source venv/bin/activate && python build_backend.py",
     "build:electron": "electron-builder",
     "build:all": "npm run build:frontend && npm run build:backend && npm run build:electron",
+    "clean": "rm -rf backend/build backend/dist backend/*.spec frontend/dist dist",
+    "build:clean": "npm run clean && npm run build:all",
     "pack": "electron-builder --dir",
     "dist": "electron-builder"
   },
@@ -39,11 +41,27 @@
       "target": [
         {
           "target": "dmg",
-          "arch": ["x64", "arm64"]
+          "arch": ["arm64"]
         }
       ],
       "icon": "build/icon.icns",
-      "category": "public.app-category.graphics-design"
+      "category": "public.app-category.graphics-design",
+      "gatekeeperAssess": false,
+      "hardenedRuntime": true
+    },
+    "dmg": {
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
     },
     "win": {
       "target": [
@@ -62,9 +80,9 @@
     },
     "extraResources": [
       {
-        "from": "resources/backend/bin",
+        "from": "backend/dist/server",
         "to": "backend/bin",
-        "filter": ["**/*"]
+        "filter": "**/*"
       }
     ]
   }

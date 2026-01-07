@@ -6,6 +6,9 @@ export interface ElectronAPI {
   platform: string
   selectFile: () => Promise<string | null>
   isElectron: () => Promise<boolean>
+  apiBaseUrl?: string
+  getLogs: () => Promise<string>
+  openLogsFolder: () => Promise<void>
 }
 
 declare global {

@@ -10,13 +10,20 @@ function App() {
   const [textCount, setTextCount] = useState<number>(0)
   const [isElectron, setIsElectron] = useState<boolean>(false)
   const [enableTranslation, setEnableTranslation] = useState<boolean>(false)
+  const [apiBaseUrl, setApiBaseUrl] = useState<string>('')
+  const [originalFileName, setOriginalFileName] = useState<string>('')
 
-  // 检测是否在Electron环境中
+  // 检测是否在Electron环境中并获取API地址
   useEffect(() => {
     const checkElectron = async () => {
       try {
         const electronEnv = await window.electronAPI?.isElectron()
         setIsElectron(!!electronEnv)
+
+        // 如果是Electron环境，使用完整的API URL
+        if (electronEnv && window.electronAPI?.apiBaseUrl) {
+          setApiBaseUrl(window.electronAPI.apiBaseUrl)
+        }
       } catch {
         setIsElectron(false)
       }
@@ -29,12 +36,17 @@ function App() {
     setError('')
     setJSXContent('')
 
+    // 保存原文件名（不含扩展名）
+    const fileNameWithoutExt = file.name.replace(/\.[^/.]+$/, '')
+    setOriginalFileName(fileNameWithoutExt)
+
     try {
       const formData = new FormData()
       formData.append('file', file)
 
-      // 调用后端API
-      const response = await fetch('/api/v1/convert', {
+      // 调用后端API（使用完整的URL或相对路径）
+      const url = apiBaseUrl ? `${apiBaseUrl}/api/v1/convert` : '/api/v1/convert'
+      const response = await fetch(url, {
         method: 'POST',
         body: formData
       })
@@ -70,8 +82,13 @@ function App() {
       setError('')
       setJSXContent('')
 
-      // 调用后端API（使用文件路径）
-      const response = await fetch('/api/v1/image-to-jsx', {
+      // 保存原文件名（不含扩展名）
+      const fileNameWithoutExt = filePath.split('/').pop()?.replace(/\.[^/.]+$/, '') || 'image'
+      setOriginalFileName(fileNameWithoutExt)
+
+      // 调用后端API（使用文件路径和完整的URL）
+      const url = apiBaseUrl ? `${apiBaseUrl}/api/v1/image-to-jsx` : '/api/v1/image-to-jsx'
+      const response = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -108,7 +125,9 @@ function App() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `photoshop_script_${Date.now()}.jsx`
+    // 使用原文件名 + _ps_script.jsx 的格式
+    const baseFileName = originalFileName || 'photoshop_script'
+    a.download = `${baseFileName}_ps_script.jsx`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)

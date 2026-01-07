@@ -70,6 +70,11 @@ electron-builder.yml.backup
 resources/backend/bin/
 resources/backend/cache/
 
+# Backend 打包产物
+backend/dist/
+backend/build/
+*.spec
+
 # ====================
 # IDE & Editors
 # ====================

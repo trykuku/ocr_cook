@@ -3,7 +3,10 @@
     "allow": [
       "Bash(tree:*)",
       "Bash(node:*)",
-      "Bash(npm:*)"
+      "Bash(npm:*)",
+      "Bash(source:*)",
+      "Bash(python3:*)",
+      "Bash(ls:*)"
     ]
   }
 }

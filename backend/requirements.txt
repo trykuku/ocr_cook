@@ -13,6 +13,8 @@ numpy==1.26.3
 paddleocr>=2.7.0
 paddlepaddle>=2.5.0
 paddlex~=3.3.12
+opencv-contrib-python>=4.8.0
+pypdfium2>=4.0.0
 
 # 翻译服务
 deep-translator>=1.11.0
