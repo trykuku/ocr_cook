@@ -6,6 +6,34 @@
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+## 📸 应用预览
+
+### 桌面应用界面
+![桌面应用](./doc_pic/桌面端应用.png)
+
+*简洁直观的桌面应用界面，支持文件选择和拖拽上传*
+
+### 处理流程
+![处理完成](./doc_pic/桌面端应用-处理完成.png)
+
+*上传图片后自动进行 OCR 识别，生成 JSX 脚本并预览*
+
+### 效果对比
+| 原始图片 | Photoshop 执行效果 |
+|---------|-------------------|
+| ![原始图片](./doc_pic/待处理原图.png) | ![Photoshop 效果](./doc_pic/ps脚本运行效果.png) |
+
+*精准的文字识别和图层重建，保持与原图一致的位置、大小和样式*
+
+## 📦 样例文件
+
+项目提供了完整的样例文件，方便快速体验功能：
+
+- **样例图片**: `samples/pic.png` - 测试用的原始图片
+- **样例脚本**: `samples/pic_ps_script.jsx` - 基于样例图片生成的 JSX 脚本
+
+可以直接在 Photoshop 中打开 `pic_ps_script.jsx` 查看效果。
+
 ## 功能特性
 
 ### 核心功能
@@ -45,7 +73,16 @@ ocr_cook/
 │   └── package.json    # 前端依赖
 ├── electron/            # Electron 桌面应用
 │   └── main/           # Electron 主进程
-└── package.json        # 项目根配置
+├── samples/             # 样例文件
+│   ├── pic.png         # 样例图片
+│   └── pic_ps_script.jsx  # 样例 JSX 脚本
+├── doc_pic/             # 文档图片
+│   ├── 桌面端应用.png
+│   ├── 桌面端应用-处理完成.png
+│   ├── 待处理原图.png
+│   └── ps脚本运行效果.png
+├── README.md            # 项目文档
+└── package.json         # 项目根配置
 ```
 
 ## 环境要求
@@ -265,6 +302,14 @@ npm run build:clean
 3. **查看效果**
    - Photoshop 会自动创建文字图层
    - 文字内容、位置、大小与原图片一致
+
+#### 快速体验样例
+
+项目提供了现成的样例文件，可直接体验：
+
+1. 打开 `samples/pic.png` 查看原始图片
+2. 在 Photoshop 中执行 `samples/pic_ps_script.jsx`
+3. 查看自动生成的文字图层效果
 
 ## API 文档
 
